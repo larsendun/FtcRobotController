@@ -64,7 +64,7 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
 
     private DcMotor armMotor = null;
     private TouchSensor touchSensor;
-    //private Servo clawServo = null;
+    private Servo clawServo = null;
 
     @Override
     public void runOpMode() {
@@ -79,8 +79,12 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
 
         // adds a Rev Core Hex Motor for the arm lift
         armMotor = hardwareMap.get(DcMotor.class, "arm_motor");
-        //clawServo = hardwareMap.get(Servo.class, "clas_servo");
+        // adds a servo for the claw movement
+        clawServo = hardwareMap.get(Servo.class, "claw_servo");
+        // adds a touch sensor for a limit switch for arm movement
         touchSensor = hardwareMap.get(TouchSensor.class, "touch_sensor");
+
+        clawServo.setPosition(0);
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -98,27 +102,42 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
             // Setup a variable for each drive wheel to save power level for telemetry
             double leftPower;
             double rightPower;
-            double armSpeed = 0.2;
+            double armSpeed = 0.3;
 
             //adds a limit switch to arm motor control
 
             if(touchSensor.isPressed()){
                 telemetry.addData("Touch Sensor", "Is Pressed");
                 if(gamepad1.right_bumper) {
+                    // forward direction or raise
                     armMotor.setPower(armSpeed);
                 } else {
+                    // stop movement
                     armMotor.setPower(0);
                 }
             } else {
                 telemetry.addData("Touch Sensor", "Is Not Pressed");
                 if(gamepad1.right_bumper){
+                    // forward direction or raise
                     armMotor.setPower(armSpeed);
                 } else if(gamepad1.left_bumper) {
+                    // reverse direction or lower
                         armMotor.setPower(-armSpeed);
                     } else {
                         armMotor.setPower(0);
                     }
 
+            }
+
+            //adds servo for claw, square/"x" closed position, circle/"b" opened position
+            if(gamepad1.x) {
+                // move position to 0
+                clawServo.setPosition(0);
+            } else if (gamepad1.a || gamepad1.y) {
+              clawServo.setPosition(0.25);  
+            } else if (gamepad1.b) {
+                // move position to 1
+                clawServo.setPosition(0.5);
             }
 
             // Choose to drive using either Tank Mode, or POV Mode
