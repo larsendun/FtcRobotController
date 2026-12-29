@@ -29,10 +29,13 @@
 
 package org.firstinspires.ftc.teamcode;
 
+import com.qualcomm.hardware.motors.RevRoboticsCoreHexMotor;
 import com.qualcomm.robotcore.eventloop.opmode.Disabled;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.Servo;
+import com.qualcomm.robotcore.hardware.TouchSensor;
 import com.qualcomm.robotcore.util.ElapsedTime;
 import com.qualcomm.robotcore.util.Range;
 
@@ -59,6 +62,10 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
     private DcMotor leftDrive = null;
     private DcMotor rightDrive = null;
 
+    private DcMotor armMotor = null;
+    private TouchSensor touchSensor;
+    //private Servo clawServo = null;
+
     @Override
     public void runOpMode() {
         telemetry.addData("Status", "Initialized");
@@ -69,6 +76,11 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
         // step (using the FTC Robot Controller app on the phone).
         leftDrive  = hardwareMap.get(DcMotor.class, "left_drive");
         rightDrive = hardwareMap.get(DcMotor.class, "right_drive");
+
+        // adds a Rev Core Hex Motor for the arm lift
+        armMotor = hardwareMap.get(DcMotor.class, "arm_motor");
+        //clawServo = hardwareMap.get(Servo.class, "clas_servo");
+        touchSensor = hardwareMap.get(TouchSensor.class, "touch_sensor");
 
         // To drive forward, most robots need the motor on one side to be reversed, because the axles point in opposite directions.
         // Pushing the left stick forward MUST make robot go forward. So adjust these two lines based on your first test drive.
@@ -86,13 +98,36 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
             // Setup a variable for each drive wheel to save power level for telemetry
             double leftPower;
             double rightPower;
+            double armSpeed = 0.2;
+
+            //adds a limit switch to arm motor control
+
+            if(touchSensor.isPressed()){
+                telemetry.addData("Touch Sensor", "Is Pressed");
+                if(gamepad1.right_bumper) {
+                    armMotor.setPower(armSpeed);
+                } else {
+                    armMotor.setPower(0);
+                }
+            } else {
+                telemetry.addData("Touch Sensor", "Is Not Pressed");
+                if(gamepad1.right_bumper){
+                    armMotor.setPower(armSpeed);
+                } else if(gamepad1.left_bumper) {
+                        armMotor.setPower(-armSpeed);
+                    } else {
+                        armMotor.setPower(0);
+                    }
+
+            }
 
             // Choose to drive using either Tank Mode, or POV Mode
             // Comment out the method that's not used.  The default below is POV.
 
             // POV Mode uses left stick to go forward, and right stick to turn.
             // - This uses basic math to combine motions and is easier to drive straight.
-            double drive = -gamepad1.left_stick_y;
+            //removed "-" from double drive = -gamepad1.left_stick_y; because it was reversing the direction of the motors based on my configuration
+            double drive = gamepad1.left_stick_y;
             double turn  =  gamepad1.right_stick_x;
             leftPower    = Range.clip(drive + turn, -1.0, 1.0) ;
             rightPower   = Range.clip(drive - turn, -1.0, 1.0) ;
@@ -102,6 +137,8 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
             // leftPower  = -gamepad1.left_stick_y ;
             // rightPower = -gamepad1.right_stick_y ;
 
+
+
             // Send calculated power to wheels
             leftDrive.setPower(leftPower);
             rightDrive.setPower(rightPower);
@@ -109,6 +146,9 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
             // Show the elapsed game time and wheel power.
             telemetry.addData("Status", "Run Time: " + runtime.toString());
             telemetry.addData("Motors", "left (%.2f), right (%.2f)", leftPower, rightPower);
+
+            //telemetry.addData("Raising", );
+
             telemetry.update();
         }
     }
