@@ -134,7 +134,7 @@ public class BasicOpMode_LinearTest extends LinearOpMode {
                 // move position to 0
                 clawServo.setPosition(0);
             } else if (gamepad1.a || gamepad1.y) {
-              clawServo.setPosition(0.25);  
+              clawServo.setPosition(0.25);
             } else if (gamepad1.b) {
                 // move position to 1
                 clawServo.setPosition(0.5);
